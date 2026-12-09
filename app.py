@@ -202,10 +202,10 @@ def chat(message, history):
     else:
         reply = "Posez-moi une question sur la sécurité, l'organisation d'une séance EPS ou utilisez l'onglet Préparation des séances."
 
-history = history or []
-history.append({"role": "user", "content": message})
-history.append({"role": "assistant", "content": reply})
-return history, ""
+    history = history or []
+    history.append({"role": "user", "content": message})
+    history.append({"role": "assistant", "content": reply})
+    return history, ""
 
 # ==================================
 # INTERFACE GRAPHIQUE
