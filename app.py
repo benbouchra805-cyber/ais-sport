@@ -307,7 +307,7 @@ with gr.Blocks(
             Posez vos questions sur l'EPS et le sport.
             """)
 
-            chatbot = gr.Chatbot(height=400, type="messages")
+            chatbot = gr.Chatbot(height=400)
 
             message = gr.Textbox(
                 placeholder="Écrivez votre question ici..."
