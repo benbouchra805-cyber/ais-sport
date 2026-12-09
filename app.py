@@ -204,7 +204,7 @@ def chat(message, history):
 
     history = history or []
     history.append((message, reply))
-    return history, "
+    return history, ""
 
 # ==================================
 # INTERFACE GRAPHIQUE
