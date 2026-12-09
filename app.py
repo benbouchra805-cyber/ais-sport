@@ -189,84 +189,22 @@ def prepare(sport, activity, age, level,
 
 # Assistant conversationnel initial
 def chat(message, history):
+    q = (message or "").strip().lower()
+    if not q:
+        return history, ""
 
-    if not message.strip():
-        return history
-
-    q = message.lower()
-
-    if any(word in q for word in [
-        "bonjour", "salut", "مرحبا", "السلام"
-    ]):
-        answer = (
-            "Bonjour ! Je suis AIS, votre assistant "
-            "intelligent en éducation physique et sportive. "
-            "كيف يمكنني مساعدتك في تحضير حصتك الرياضية؟"
-        )
-
-    elif any(word in q for word in [
-        "athlétisme", "athletisme", "ألعاب القوى"
-    ]):
-        answer = (
-            "L'athlétisme comprend notamment la course, "
-            "le saut et le lancer. Je peux vous aider à "
-            "préparer une séance adaptée à vos élèves."
-        )
-
-    elif any(word in q for word in [
-        "évaluation", "evaluation", "تقييم"
-    ]):
-        answer = (
-            "L'évaluation peut porter sur la technique, "
-            "la coordination, la participation, le respect "
-            "des consignes et la progression individuelle. "
-            "Les résultats doivent être observés réellement."
-        )
-
-    elif any(word in q for word in [
-        "sécurité", "securite", "السلامة"
-    ]):
-        answer = (
-            "Vérifiez le terrain, le matériel, l'échauffement "
-            "et les distances entre les élèves. Adaptez "
-            "toujours l'intensité à leurs capacités."
-        )
-
-    elif any(word in q for word in [
-        "football", "basketball", "handball",
-        "volleyball", "gymnastique"
-    ]):
-        answer = (
-            "Je peux proposer des exercices progressifs "
-            "pour cette discipline. Utilisez l'onglet "
-            "Préparation pour générer une fiche complète."
-        )
-
-    elif any(word in q for word in [
-        "حصة", "séance", "حضّر", "prépare"
-    ]):
-        answer = (
-            "Pour préparer une séance complète, utilisez "
-            "l'onglet Préparation des séances et renseignez "
-            "la discipline, l'âge, le niveau et la durée."
-        )
-
+    if any(word in q for word in ["bonjour", "salut", "السلام", "مرحبا"]):
+        reply = "Bonjour ! Je suis AIS, votre assistant pédagogique en éducation physique."
+    elif any(word in q for word in ["sécurité", "securite", "السلامة"]):
+        reply = "Vérifiez le terrain, le matériel, l'échauffement et adaptez toujours l'intensité aux élèves."
+    elif any(word in q for word in ["football", "basketball", "handball", "volleyball", "gymnastique", "athlétisme"]):
+        reply = "Je peux proposer des exercices progressifs pour cette discipline. Utilisez l'onglet Préparation des séances pour générer une fiche complète."
     else:
-        answer = (
-            "Je suis AIS, assistant en sport et EPS. "
-            "Je peux vous aider sur la préparation des "
-            "séances, les exercices, l'évaluation et "
-            "les règles de sécurité. "
-            "يمكنك طرح سؤالك حول التربية البدنية."
-        )
+        reply = "Posez-moi une question sur la sécurité, l'organisation d'une séance EPS ou utilisez l'onglet Préparation des séances."
 
     history = history or []
-    history = history + [
-        {"role": "user", "content": message},
-        {"role": "assistant", "content": answer}
-    ]
-    return history
-
+    history.append((message, reply))
+    return history, "
 
 # ==================================
 # INTERFACE GRAPHIQUE
