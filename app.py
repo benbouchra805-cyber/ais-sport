@@ -357,7 +357,7 @@ with gr.Blocks(
                 variant="primary"
             )
 
-           send.click(
+        send.click(
             chat,
             inputs=[message, chatbot],
             outputs=[chatbot, message],
