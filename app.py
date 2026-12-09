@@ -357,24 +357,16 @@ with gr.Blocks(
                 variant="primary"
             )
 
-            send.click(
-                chat,
-                inputs=[message, chatbot],
-                outputs=[chatbot]
-            ).then(
-                lambda: "",
-                outputs=message
-            )
-
-            message.submit(
-                chat,
-                inputs=[message, chatbot],
-                outputs=[chatbot]
-            ).then(
-                lambda: "",
-                outputs=message
-            )
-
+           send.click(
+            chat,
+            inputs=[message, chatbot],
+            outputs=[chatbot, message],
+        )
+        message.submit(
+            chat,
+            inputs=[message, chatbot],
+            outputs=[chatbot, message],
+        )
     gr.Markdown("""
     ---
     **AIS SPORT | Assistant Intelligent Sport**
