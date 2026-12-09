@@ -240,7 +240,7 @@ def chat(message, history):
                 f"السؤال الحالي: {user_text}"
             )
             response = client.models.generate_content(
-                model="gemini-3.8-flash",
+                model="gemini-2.5-flash",
                 contents=prompt,
             )
             reply = extract_text(response.text).strip() or "لم أتمكن من توليد رد واضح."
