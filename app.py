@@ -1,9 +1,9 @@
 
 import os
-
 import gradio as gr
 import tempfile
-import os
+from google import genai
+
 
 # ==================================
 # AIS - ASSISTANT INTELLIGENT SPORT
@@ -189,29 +189,67 @@ def prepare(sport, activity, age, level,
 
 # Assistant conversationnel initial
 def chat(message, history):
-    q = (message or "").strip().lower()
-    if not q:
-        return history, ""
+    def extract_text(val):
+        if isinstance(val, str):
+            return val
+        if isinstance(val, list):
+            parts = []
+            for item in val:
+                if isinstance(item, dict) and "text" in item:
+                    parts.append(str(item["text"]))
+                elif hasattr(item, "text") and item.text:
+                    parts.append(str(item.text))
+                elif isinstance(item, str):
+                    parts.append(item)
+            return " ".join(parts) if parts else str(val)
+        if isinstance(val, dict) and "text" in val:
+            return str(val["text"])
+        if hasattr(val, "text") and val.text:
+            return str(val.text)
+        return str(val)
 
-    if any(word in q for word in ["bonjour", "salut", "السلام", "مرحبا"]):
-        reply = "Bonjour ! Je suis AIS, votre assistant pédagogique en éducation physique."
-    elif any(word in q for word in ["sécurité", "securite", "السلامة"]):
-        reply = "Vérifiez le terrain, le matériel, l'échauffement et adaptez toujours l'intensité aux élèves."
-    elif any(word in q for word in ["football", "basketball", "handball", "volleyball", "gymnastique", "athlétisme"]):
-        reply = "Je peux proposer des exercices progressifs pour cette discipline. Utilisez l'onglet Préparation des séances pour générer une fiche complète."
-    else:
-        reply = "Posez-moi une question sur la sécurité, l'organisation d'une séance EPS ou utilisez l'onglet Préparation des séances."
+    user_text = extract_text(message).strip()
+    if not user_text:
+        return history or [], ""
 
     msgs = []
+    history_text = []
     for item in (history or []):
         if isinstance(item, gr.ChatMessage):
-            msgs.append(item)
+            role = str(item.role)
+            text = extract_text(item.content)
+            msgs.append(gr.ChatMessage(role=role, content=text))
+            history_text.append(f"{role}: {text}")
         elif isinstance(item, dict) and "role" in item and "content" in item:
-            msgs.append(gr.ChatMessage(role=str(item["role"]), content=str(item["content"])))
+            role = str(item["role"])
+            text = extract_text(item["content"])
+            msgs.append(gr.ChatMessage(role=role, content=text))
+            history_text.append(f"{role}: {text}")
 
-    msgs.append(gr.ChatMessage(role="user", content=str(message)))
-    msgs.append(gr.ChatMessage(role="assistant", content=str(reply)))
-    return msgs
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        reply = "مفتاح GEMINI_API_KEY غير مضبوط في إعدادات Render."
+    else:
+        try:
+            client = genai.Client(api_key=api_key)
+            context_block = "\n".join(history_text[-6:])
+            prompt = (
+                "أنت مساعد بيداغوجي متخصص في التربية البدنية والرياضية (AIS Sport). "
+                "أجب بدقة ووضوح وبأسلوب عملي ومختصر بنفس لغة المستخدم (العربية أو الفرنسية).\n\n"
+                f"سياق المحادثة السابقة:\n{context_block}\n\n"
+                f"السؤال الحالي: {user_text}"
+            )
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents=prompt,
+            )
+            reply = extract_text(response.text).strip() or "لم أتمكن من توليد رد واضح."
+        except Exception as e:
+            reply = f"تعذر الاتصال بـ Gemini: {str(e)}"
+
+    msgs.append(gr.ChatMessage(role="user", content=user_text))
+    msgs.append(gr.ChatMessage(role="assistant", content=reply))
+    return msgs, ""
 # ==================================
 # INTERFACE GRAPHIQUE
 # ==================================
