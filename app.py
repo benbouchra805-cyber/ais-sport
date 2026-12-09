@@ -203,7 +203,8 @@ def chat(message, history):
         reply = "Posez-moi une question sur la sécurité, l'organisation d'une séance EPS ou utilisez l'onglet Préparation des séances."
 
     history = history or []
-    history.append((message, reply))
+  history.append({"role": "user", "content": message})
+history.append({"role": "assistant", "content": reply})
     return history, ""
 
 # ==================================
