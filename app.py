@@ -202,10 +202,19 @@ def chat(message, history):
     else:
         reply = "Posez-moi une question sur la sécurité, l'organisation d'une séance EPS ou utilisez l'onglet Préparation des séances."
 
-    history = history or []
-    history.append({"role": "user", "content": message})
-    history.append({"role": "assistant", "content": reply})
-    return history, ""
+   new_history = []
+    for item in (history or []):
+        if isinstance(item, dict) and "role" in item and "content" in item:
+            new_history.append({"role": item["role"], "content": item["content"]})
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            if item[0]:
+                new_history.append({"role": "user", "content": str(item[0])})
+            if item[1]:
+                new_history.append({"role": "assistant", "content": str(item[1])})
+
+    new_history.append({"role": "user", "content": message})
+    new_history.append({"role": "assistant", "content": reply})
+    return new_history, ""
 
 # ==================================
 # INTERFACE GRAPHIQUE
