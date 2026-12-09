@@ -202,15 +202,16 @@ def chat(message, history):
     else:
         reply = "Posez-moi une question sur la sécurité, l'organisation d'une séance EPS ou utilisez l'onglet Préparation des séances."
 
-    updated = []
-    if isinstance(history, list):
-        for msg in history:
-            if isinstance(msg, dict) and "role" in msg and "content" in msg:
-                updated.append({"role": str(msg["role"]), "content": str(msg["content"])})
-    updated.append({"role": "user", "content": str(message)})
-    updated.append({"role": "assistant", "content": str(reply)})
-    return updated, ""
+    msgs = []
+    for item in (history or []):
+        if isinstance(item, gr.ChatMessage):
+            msgs.append(item)
+        elif isinstance(item, dict) and "role" in item and "content" in item:
+            msgs.append(gr.ChatMessage(role=str(item["role"]), content=str(item["content"])))
 
+    msgs.append(gr.ChatMessage(role="user", content=str(message)))
+    msgs.append(gr.ChatMessage(role="assistant", content=str(reply)))
+    return msgs
 # ==================================
 # INTERFACE GRAPHIQUE
 # ==================================
