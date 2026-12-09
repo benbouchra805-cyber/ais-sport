@@ -209,22 +209,23 @@ def chat(message, history):
         return str(val)
 
     user_text = extract_text(message).strip()
-    if not user_text:
-        return history or [], ""
-
     msgs = []
     history_text = []
+
     for item in (history or []):
-        if isinstance(item, gr.ChatMessage):
-            role = str(item.role)
-            text = extract_text(item.content)
-            msgs.append(gr.ChatMessage(role=role, content=text))
-            history_text.append(f"{role}: {text}")
-        elif isinstance(item, dict) and "role" in item and "content" in item:
+        if isinstance(item, dict) and "role" in item and "content" in item:
             role = str(item["role"])
             text = extract_text(item["content"])
-            msgs.append(gr.ChatMessage(role=role, content=text))
+            msgs.append({"role": role, "content": text})
             history_text.append(f"{role}: {text}")
+        elif hasattr(item, "role") and hasattr(item, "content"):
+            role = str(item.role)
+            text = extract_text(item.content)
+            msgs.append({"role": role, "content": text})
+            history_text.append(f"{role}: {text}")
+
+    if not user_text:
+        return msgs, ""
 
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -247,8 +248,8 @@ def chat(message, history):
         except Exception as e:
             reply = f"تعذر الاتصال بـ Gemini: {str(e)}"
 
-    msgs.append(gr.ChatMessage(role="user", content=user_text))
-    msgs.append(gr.ChatMessage(role="assistant", content=reply))
+    msgs.append({"role": "user", "content": user_text})
+    msgs.append({"role": "assistant", "content": reply})
     return msgs, ""
 # ==================================
 # INTERFACE GRAPHIQUE
